@@ -34,6 +34,23 @@ a.choice:active{transform:translateY(1px)}
 .note{background:var(--accentbg);border-radius:var(--radius);padding:18px 18px;margin-top:26px;font-size:14px;color:var(--ink2)}
 .note b{font-family:var(--font-hd);font-weight:800;color:var(--ink)}
 .back{display:block;text-align:center;margin-top:24px;font-size:14px;color:var(--accent)}
+a.choice.on{border-color:var(--accent);box-shadow:0 6px 18px rgba(47,111,196,.15)}
+#cal{display:none;margin-top:26px;background:var(--card);border:2px solid var(--accent);border-radius:var(--radius);box-shadow:0 4px 14px var(--shadow);overflow:hidden;scroll-margin-top:12px}
+#cal.show{display:block}
+.cal-hd{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--accentbg)}
+.cal-hd .ic{width:44px;height:44px;background:var(--card)}
+.cal-hd .ic svg{width:24px;height:24px}
+.cal-ttl{font-family:var(--font-hd);font-weight:800;font-size:18px;line-height:1.4}
+.cal-ttl small{display:block;font-family:var(--font-body);font-weight:700;font-size:12px;color:var(--ink2)}
+.cal-step{padding:12px 18px 4px;font-size:13px;color:var(--ink2);line-height:1.7}
+.cal-step b{color:var(--ink);font-family:var(--font-hd);font-weight:800}
+.cal-frame{position:relative;margin:8px 10px 0;border-radius:12px;overflow:hidden;background:#fff}
+.cal-frame iframe{display:block;width:100%;height:760px;border:0}
+.cal-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink2);background:#fff}
+.cal-ft{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px 18px 18px}
+.cal-ft button,.cal-ft a{font-family:var(--font-hd);font-weight:800;font-size:14px;padding:9px 18px;border-radius:999px;text-decoration:none;cursor:pointer}
+.cal-ft button{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+.cal-ft a{background:none;border:0;color:var(--ink2);font-weight:500;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -59,6 +76,22 @@ a.choice:active{transform:translateY(1px)}
     <span class="go">オンラインの空き日時を見る</span>
   </a>
 
+  <section id="cal" aria-live="polite">
+    <div class="cal-hd">
+      <span class="ic" id="cal-ic"></span>
+      <span class="cal-ttl" id="cal-ttl"></span>
+    </div>
+    <p class="cal-step"><b>①</b> 日付 → <b>②</b> 時間 → <b>③</b> お名前とメールで予約</p>
+    <div class="cal-frame">
+      <div class="cal-load" id="cal-load">空き日時を読み込んでいます…</div>
+      <iframe id="cal-if" title="空き日時の選択" loading="lazy"></iframe>
+    </div>
+    <div class="cal-ft">
+      <button type="button" id="cal-close">相談の形を選び直す</button>
+      <a id="cal-open" href="#" target="_blank" rel="noopener">うまく表示されないときは、こちら</a>
+    </div>
+  </section>
+
   <div class="note">
     <b>ご予約について</b><br>
     ・翌日以降、60日先までの日時からお選びいただけます。<br>
@@ -68,5 +101,35 @@ a.choice:active{transform:translateY(1px)}
 
   <a class="back" href="./">はじめての方へ（プロフィール）</a>
 </div>
+<script>
+(function(){
+  var cal=document.getElementById('cal'),fr=document.getElementById('cal-if'),
+      load=document.getElementById('cal-load'),ttl=document.getElementById('cal-ttl'),
+      ic=document.getElementById('cal-ic'),open=document.getElementById('cal-open'),
+      cards=document.querySelectorAll('a.choice');
+  fr.addEventListener('load',function(){ if(fr.src) load.style.display='none'; });
+  cards.forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      cards.forEach(function(c){c.classList.remove('on')});
+      a.classList.add('on');
+      var url=a.getAttribute('href');
+      var name=a.querySelector('.t').firstChild.textContent.replace('で相談する','');
+      ttl.innerHTML=name+'の空き日時<small>'+a.querySelector('.t small').textContent+'</small>';
+      ic.innerHTML=a.querySelector('.ic').innerHTML;
+      open.href=url;
+      var src=url+(url.indexOf('?')<0?'?':'&')+'gv=true';
+      if(fr.src!==src){ load.style.display='flex'; fr.src=src; }
+      cal.classList.add('show');
+      cal.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  document.getElementById('cal-close').addEventListener('click',function(){
+    cal.classList.remove('show');
+    cards.forEach(function(c){c.classList.remove('on')});
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+})();
+</script>
 </body>
 </html>
